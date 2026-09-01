@@ -65,7 +65,7 @@ trait DependentTrait
 
 		$attrs['data-dependentselectbox-parents'] = Nette\Utils\Json::encode($parents);
 		$attrs['data-dependentselectbox-params'] = Nette\Utils\Json::encode($params);
-		$attrs['data-dependentselectbox'] = $form->getPresenter()->link($this->lookupPath('Nette\\Application\\UI\\Presenter') . Nette\ComponentModel\IComponent::NAME_SEPARATOR . self::SIGNAL_NAME . '!', (new Nette\Http\Url($form->getAction()))->getQueryParameters());
+		$attrs['data-dependentselectbox'] = $form->getPresenter()->link($this->lookupPath('Nette\\Application\\UI\\Presenter') . self::getNameSeparator() . self::SIGNAL_NAME . '!', (new Nette\Http\Url($form->getAction()))->getQueryParameters());
 
 		$control->addAttributes($attrs);
 		return $control;
@@ -179,5 +179,18 @@ trait DependentTrait
 	private function getNormalizeName(Nette\Forms\Controls\BaseControl $parent)
 	{
 		return str_replace('-', '_', $parent->getHtmlId());
+	}
+
+
+	/**
+	 * nette/component-model 4.0 renamed IComponent::NAME_SEPARATOR to IComponent::NameSeparator,
+	 * this keeps the trait working on both majors.
+	 * @return string
+	 */
+	private static function getNameSeparator()
+	{
+		return defined(Nette\ComponentModel\IComponent::class . '::NameSeparator')
+			? constant(Nette\ComponentModel\IComponent::class . '::NameSeparator')
+			: constant(Nette\ComponentModel\IComponent::class . '::NAME_SEPARATOR');
 	}
 }
